@@ -11,5 +11,10 @@ Podlaga: [spec.md](spec.md), [plan.md](plan.md). Vrstni red je obvezen; naloga j
 - [x] **T4 – Vmesnik.** `Export.tsx` in vključitev v `Community.tsx`. (AK-10)
   Gotovo, ko `npm run lint` in `npm run build` uspeta.
 - [x] **T5 – Dokumentacija.** `README.md` (izvoz, število testov) in `AGENTS.md` (struktura).
-- [ ] **T6 – Preverjanje.** Testi na PostgreSQL (začasen vsebnik) in migracije; tok izvoza v brskalniku z MCP `playwright`: uspešen prenos, vsebina datoteke in prikaz napake.
+- [x] **T6 – Preverjanje.** Testi na PostgreSQL (začasen vsebnik) in migracije; tok izvoza v brskalniku z MCP `playwright`: uspešen prenos, vsebina datoteke in prikaz napake.
   Gotovo, ko so rezultati zapisani v opisu PR.
+
+## Rezultat preverjanja (2026-12-07)
+
+- 31 backend testov na SQLite in na PostgreSQL 17.6 (migracije se izvedejo ob zagonu testov), 7 frontend testov.
+- MCP `playwright` na lokalni app z začasno bazo: prenos datoteke (BOM, šumniki, narekovaji, `=1+1` kot besedilo), presečni čas pred plačilom pusti dolg odprt, napačno obdobje prikaže sporočilo.
