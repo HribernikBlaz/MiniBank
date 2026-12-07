@@ -55,3 +55,12 @@ __pycache__/
 
 # Commit package-lock.json, packages.lock.json and EF migrations.
 
+
+# Local portable tools (gh, .NET SDK)
+.tools/
+
+# Playwright MCP output
+.playwright-mcp/
+
+# Local agent settings
+.claude/settings.local.json

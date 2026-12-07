@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.env.production)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.pfx)",
+      "Read(*.p12)",
+      "Read(secrets.json)",
+      "Read(~/AppData/Roaming/Microsoft/UserSecrets/**)",
+      "Read(~/.microsoft/usersecrets/**)",
+      "Read(~/.ssh/**)",
+      "Read(/.tools/gh-config/**)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -r *)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(dotnet ef database drop*)",
+      "Bash(dotnet user-secrets list*)",
+      "Bash(docker compose down -v*)",
+      "Bash(docker compose down --volumes*)",
+      "Bash(*gh* auth token*)",
+      "PowerShell(Remove-Item *-Recurse*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(git clean *)",
+      "PowerShell(dotnet ef database drop*)",
+      "PowerShell(dotnet user-secrets list*)",
+      "PowerShell(docker compose down -v*)",
+      "PowerShell(docker compose down --volumes*)",
+      "PowerShell(*gh* auth token*)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(dotnet ef *)",
+      "PowerShell(git commit *)",
+      "PowerShell(git push *)",
+      "PowerShell(dotnet ef *)",
+      "Edit(/backend/MiniBank.Api/Migrations/**)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/compose.yaml)",
+      "Edit(/global.json)",
+      "Edit(/NuGet.Config)",
+      "Edit(/dotnet-tools.json)",
+      "Edit(/.env.example)",
+      "Edit(/backend/MiniBank.Api/Properties/launchSettings.json)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.mcp.json)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.mjs\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

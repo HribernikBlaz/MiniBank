@@ -1,0 +1,122 @@
+# AGENTS.md
+
+MiniBank je učna simulacija skupnostnega bančništva (EUR, izmišljeni podatki): .NET 10 minimal API, EF Core, PostgreSQL 17 in React 19 + TypeScript + Vite.
+
+## Ukazi
+
+Ukaze izvajaj v korenu repozitorija. `global.json` zahteva SDK 10.0.1xx. Če obstaja `.tools/dotnet`, ga daj na začetek PATH:
+
+```sh
+export DOTNET_ROOT="$PWD/.tools/dotnet" PATH="$PWD/.tools/dotnet:$PATH"        # bash
+```
+
+```powershell
+$env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  # PowerShell
+```
+
+| Namen | Backend | Frontend (v `frontend/`) |
+| --- | --- | --- |
+| Namestitev | `dotnet tool restore`, `dotnet restore --locked-mode --configfile NuGet.Config` | `npm ci` |
+| Zagon | `docker compose up -d db`, `dotnet run --project backend/MiniBank.Api --launch-profile Development` | `npm run dev` |
+| Lint | `dotnet format MiniBank.slnx --verify-no-changes --no-restore` | `npm run lint` |
+| Popravi slog | `dotnet format MiniBank.slnx --no-restore` | `npx eslint --fix .` |
+| Testi | `dotnet test` | `npm test` |
+| Gradnja in tipi | `dotnet build` | `npm run build` |
+
+- API teče na `localhost:8080`, Vite na `localhost:5173` (proxy za `/api`).
+- Pred prvim zagonom mora uporabnik nastaviti `.env` in user-secrets (README, »Lokalni zagon«). Teh vrednosti ne beri in ne ugibaj.
+- Testi privzeto tečejo na SQLite. Testi sočasnosti se preverijo samo na PostgreSQL (`MINIBANK_TEST_POSTGRES`), kar naredi CI.
+
+## Struktura
+
+- `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
+- `backend/MiniBank.Tests/`: integracijski testi API prek `BankFactory` (v `AcceptanceTests.cs`).
+- `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
+- `.github/workflows/ci-cd.yml`: lint, build, test, deploy na Azure.
+
+## Dokumentacija in kdaj jo prebrati
+
+| Datoteka | Preberi, preden |
+| --- | --- |
+| `docs/05-uporabniske-zgodbe.md` | spreminjaš vedenje; pogoji sprejema so merilo |
+| `docs/02-funkcionalnosti-in-obseg.md` | se dotakneš pravic, zasebnosti, denarja ali stanj |
+| `docs/03-podatkovni-model.md` | spreminjaš entitete ali poizvedbe |
+| `docs/adr/README.md` in ustrezni ADR | spreminjaš arhitekturo ali sprejmeš novo odločitev |
+| `docs/06-wireframes.md`, `docs/wireframes/` | dodajaš ali spreminjaš zaslon |
+| `docs/specs/NNN-ime/` | delaš na funkcionalnosti s specifikacijo |
+
+Dokumentacija je delno nastala pred kodo. Pri neskladju velja koda, neskladje pa sporoči:
+
+- Vlogi sta v kodi `CLIENT` in `EMPLOYEE` (dokumenti pišejo `CUSTOMER` in `CLERK`). Administrator je `ADMIN`.
+- ADR 0008 opisuje zaklepe vrstic; koda uporablja `Serializable` transakcije s ponovitvami (`MvpWrite.Run`).
+
+## Konvencije
+
+- Koda (tipi, metode, spremenljivke) je v angleščini. Sporočila uporabniku, komentarji in dokumentacija so v slovenščini.
+- C#: 4 presledki, file-scoped namespace, `internal static class` z razširitveno metodo `Map<Področje>`, vhodni podatki kot `record`. Statusi so konstante z vrednostmi `UPPER_SNAKE_CASE`.
+- Napake vrača `MvpWrite.Error(status, sporočilo)`. Tuj ali neobstoječ vir vrne 404.
+- Denar je `decimal`, v JSON pa niz z dvema decimalkama (`Money`, `Amount`). Nikoli `float` ali `double`.
+- Vsako spreminjanje podatkov teče v `MvpWrite.Run` in znotraj preveri `HasAccess`. Prenosi denarja zahtevajo `Idempotency-Key`.
+- TypeScript: 2 presledka, enojni narekovaji, funkcijske komponente v `PascalCase`, API klici samo prek `api()`.
+- Testi se imenujejo po zgodbi ali vedenju, npr. `US15_Export_is_limited_to_members`.
+- Veje: `feat/…`, `fix/…`, `docs/…`, `ci/…`. Commiti: `tip: opis v slovenščini`.
+- Nova odvisnost zahteva potrditev uporabnika; po njej posodobi lock datoteko.
+
+## Slog in dobre prakse
+
+Velja za novo in spremenjeno kodo. Obstoječe kode zaradi sloga ne preoblikuj.
+
+- **Brez inline `if`.** Telo je vedno v naslednji vrstici, zamaknjeno za eno raven (presledki po `.editorconfig`). Enako velja za primere v dokumentaciji in skillih.
+  ```csharp
+  if (!await Groups.IsMember(db, groupId, owner))
+      return Results.NotFound();
+  ```
+- Korake znotraj funkcije loči s prazno vrstico; kar sodi k istemu koraku, naj stoji skupaj.
+- Komentar je kratek (ena vrstica) in pove, zakaj.
+- Uporabi obstoječe pomožne funkcije, sporočila in vzorce sosednje kode; ne podvajaj pravil in poti.
+- Brez abstrakcij, možnosti ali kode »za kasneje«, ki je zgodba ne zahteva.
+- Vhode preveri na meji (API). Neuspela zahteva ne sme pustiti delno spremenjenih podatkov.
+- V vmesniku zavrzi zastarel odgovor, onemogoči gumb med zahtevo in stanje počisti na vseh izidih. Neuspela osvežitev ne izbriše že prikazanih podatkov.
+- Sporočila uporabniku naj trdijo samo to, kar koda res ve.
+- Ko popraviš napako, preišči enak vzorec drugod.
+
+## Pred oddajo spremembe (obvezno)
+
+1. Poženi lint za backend in frontend.
+2. Poženi `dotnet test`, `npm test` in `npm run build`.
+3. Poročaj dejanske rezultate. Če česa nisi mogel pognati, to napiši.
+
+Hook po urejanju (`.claude/hooks/format.mjs`) popravi samo urejeno datoteko in ne nadomesti teh korakov.
+
+## Brez izrecne potrditve uporabnika ne spreminjaj
+
+- `backend/MiniBank.Api/Migrations/` (obstoječih migracij nikoli ne urejaj; novo ustvari samo po potrditvi)
+- `.github/workflows/`
+- `compose.yaml`, `global.json`, `NuGet.Config`, `dotnet-tools.json`, `.env*`, `Properties/launchSettings.json`
+- `.claude/settings.json`, `.claude/hooks/`, `.mcp.json`
+- `docs/adr/` s statusom `accepted` (spremembo zapiši kot nov ADR)
+
+Prav tako samo po potrditvi: `git commit`, `git push`, odpiranje ali združevanje PR. Nikoli ne delaj neposredno na `main`.
+
+Repozitorij je fork. Push in PR gresta samo v `HribernikBlaz/MiniBank` (`gh pr create --repo HribernikBlaz/MiniBank --base main`), nikoli v izvorni `JakaM1/MiniBank`.
+
+## Git in pull request
+
+1. Delaj v ločeni veji iz posodobljenega `main` (`docs/07-razvojni-postopek.md`).
+2. En commit je en zaključen korak (`tip: opis v slovenščini`). Pri funkcionalnosti so `spec.md`, `plan.md`, `tasks.md` in implementacija ločeni commiti, v tem vrstnem redu.
+3. Pred commitom preglej `git status` in `git diff`; datoteke dodajaj poimensko, nikoli skrivnosti.
+4. `spec.md` in `plan.md` pregleda uporabnik, preden nadaljuješ.
+5. PR sledi `.github/pull_request_template.md`. Pri delu z agentom dodaj: orodje in model, število uporabnikovih popravkov in ročnih posegov, kaj je bilo zaradi njih dodano v `AGENTS.md` ali skille ter kako je bil uporabljen skill.
+6. Cevovod mora biti zelen. PR pregleda in združi uporabnik.
+
+## Varnostne omejitve (`.claude/settings.json`)
+
+- **Prepovedano:** branje in urejanje `.env`, zasebnih ključev (`*.pem`, `*.key`, `*.pfx`, `*.p12`), `secrets.json`, mape user-secrets in `~/.ssh`; `rm -rf` in rekurzivni `Remove-Item`; `git push --force`, `git reset --hard`, `git clean`; brisanje baze (`dotnet ef database drop`, `docker compose down -v`); izpis GitHub tokena.
+- **Zahteva potrditev:** `git commit`, `git push`, `dotnet ef`, urejanje zgoraj naštetih zaščitenih datotek.
+- Pravila primerjajo besedilo ukaza in niso peskovnik. Ne obhajaj jih s skriptami ali drugačnim zapisom ukaza.
+
+## Orodja
+
+- Skilli v `.claude/skills/`: `add-api-endpoint` (nova ali spremenjena končna točka) in `write-adr` (arhitekturna odločitev).
+- GitHub CLI, če obstaja prenosna različica: `.tools/gh/bin/gh` z `GH_CONFIG_DIR=<koren>/.tools/gh-config`.
+- MCP `playwright` (`.mcp.json`): preverjanje vmesnika v brskalniku, ko app teče. Uporabljaj samo na `localhost`.

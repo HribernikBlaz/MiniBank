@@ -51,6 +51,28 @@ Za preizkus skupinske poravnave naj Ana ustvari skupino in povabi Bora. Ko Bor s
 
 Ponovni zagon API zahteva novo prijavo in ohrani podatke. `docker compose stop` ohrani bazo. Namesto Dockerja lahko uporabite lokalni PostgreSQL 17 in prilagodite povezovalni niz. Backend `.env` ne bere; uporablja user-secrets ali okoljske spremenljivke.
 
+## Agentno programiranje
+
+Projekt je pripravljen za delo s [Claude Code](https://claude.com/claude-code). Poleg zgornjih zahtev potrebujete še nameščen Claude Code.
+
+```sh
+cd MiniBank
+claude
+```
+
+Ob prvem zagonu potrdite zaupanje mapi in MCP strežnik `playwright`. S `/mcp` preverite povezavo, s `/hooks` hook, s `/permissions` omejitve. MCP uporablja Microsoft Edge; drug brskalnik nastavite z `PLAYWRIGHT_BROWSER` (npr. `chrome`).
+
+| Datoteka | Namen |
+| --- | --- |
+| `AGENTS.md` | ukazi, struktura, konvencije, zaščitene datoteke in omejitve |
+| `CLAUDE.md` | v Claude Code naloži `AGENTS.md` |
+| `.claude/skills/add-api-endpoint/` | postopek za novo API končno točko s testi |
+| `.claude/skills/write-adr/` | postopek za nov ADR |
+| `.claude/hooks/format.mjs` | po urejanju zažene `dotnet format` oziroma ESLint za spremenjeno datoteko |
+| `.claude/settings.json` | prepovedi in potrditve ter registracija hooka |
+| `.mcp.json` | MCP strežnik Playwright (brez tokenov) |
+| `docs/specs/` | specifikacija, načrt in naloge za posamezno funkcionalnost |
+
 ## Preverjanje in razvoj
 
 ```sh
