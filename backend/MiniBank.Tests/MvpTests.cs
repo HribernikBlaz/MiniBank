@@ -263,20 +263,20 @@ public class MvpTests
     private static object Transfer(Guid id, string amount) =>
         new { sourceAccountId = id, targetAccount = "MB-BOR", amount, purpose = "Preizkus" };
 
-    private static async Task<Guid> LoginId(BankFactory app, HttpClient client, string name)
+    internal static async Task<Guid> LoginId(BankFactory app, HttpClient client, string name)
     {
         var result = await app.Login(client, name);
         result.EnsureSuccessStatusCode();
         return (await result.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
     }
 
-    private static async Task<Guid> CreatedId(HttpResponseMessage response)
+    internal static async Task<Guid> CreatedId(HttpResponseMessage response)
     {
         Assert.True(response.StatusCode == HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
     }
 
-    private static async Task Edit(BankFactory app, Func<BankDb, Task> action)
+    internal static async Task Edit(BankFactory app, Func<BankDb, Task> action)
     {
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BankDb>();
@@ -284,7 +284,7 @@ public class MvpTests
         await db.SaveChangesAsync();
     }
 
-    private static async Task<HttpResponseMessage> Send(HttpClient client, string path, object body, Guid key)
+    internal static async Task<HttpResponseMessage> Send(HttpClient client, string path, object body, Guid key)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
         request.Headers.Add("Idempotency-Key", key.ToString());
