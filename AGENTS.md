@@ -29,9 +29,9 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 
 ## Struktura
 
-- `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
+- `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Export.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
 - `backend/MiniBank.Tests/`: integracijski testi API prek `BankFactory` (v `AcceptanceTests.cs`).
-- `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
+- `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Export.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
 - `.github/workflows/ci-cd.yml`: lint, build, test, deploy na Azure.
 
 ## Dokumentacija in kdaj jo prebrati
@@ -57,7 +57,7 @@ Dokumentacija je delno nastala pred kodo. Pri neskladju velja koda, neskladje pa
 - Napake vrača `MvpWrite.Error(status, sporočilo)`. Tuj ali neobstoječ vir vrne 404.
 - Denar je `decimal`, v JSON pa niz z dvema decimalkama (`Money`, `Amount`). Nikoli `float` ali `double`.
 - Vsako spreminjanje podatkov teče v `MvpWrite.Run` in znotraj preveri `HasAccess`. Prenosi denarja zahtevajo `Idempotency-Key`.
-- TypeScript: 2 presledka, enojni narekovaji, funkcijske komponente v `PascalCase`, API klici samo prek `api()`.
+- TypeScript: 2 presledka, enojni narekovaji, funkcijske komponente v `PascalCase`, API klici samo prek `api.ts` (`api()`, za datoteke `apiFile()`).
 - Testi se imenujejo po zgodbi ali vedenju, npr. `US15_Export_is_limited_to_members`.
 - Veje: `feat/…`, `fix/…`, `docs/…`, `ci/…`. Commiti: `tip: opis v slovenščini`.
 - Nova odvisnost zahteva potrditev uporabnika; po njej posodobi lock datoteko.

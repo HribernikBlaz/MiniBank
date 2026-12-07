@@ -65,7 +65,7 @@ Pokrij vsak pogoj sprejema in najmanj:
 
 ## 4. Frontend
 
-- JSON kliči prek `api<T>(path, body?, key?)` iz `api.ts`. `api()` vedno bere JSON, zato ga za datoteke ne uporabi.
+- JSON kliči prek `api<T>(path, body?, key?)` iz `api.ts`. `api()` vedno bere JSON; za prenos datoteke uporabi `apiFile(path)`.
 - Ob uporabniški akciji: onemogoči gumb med zahtevo, napako pokaži z `role="alert"`, uspeh z `role="status"`.
 - Pri nalaganju v `useEffect` zavrzi zastarel odgovor (zastavica kot v `Obligations.tsx`).
 
