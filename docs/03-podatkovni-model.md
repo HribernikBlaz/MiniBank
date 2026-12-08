@@ -234,7 +234,7 @@ FK uporabljajo `ON DELETE RESTRICT`. Poleg navedenih UQ indeksov so predvideni i
 | F08 – poenostavitev | `settlement_plan`, soglasja, različica vhodnega nabora in povezave med nadomeščenimi ter novimi obveznostmi. Nadomeščanje ne sme biti označeno kot bančno plačilo. Nov upnik izbere svoj prejemni račun ob soglasju. |
 | F09 – delne poravnave | Več izvedenih nakazil na obveznost, izračun preostanka, UQ samo za čakajoči poskus in transakcijska kontrola vsote. |
 | F10 – ponavljanja | Predloga, udeleženci, deleži in UQ `(template_id, period)` na ustvarjenih osnutkih. |
-| F11 – proračuni | Skupinski proračun z obdobjem, limitom in kategorijami. |
+| F11 – proračuni | Izvedeno: trije neobvezni stolpci na skupini (`BudgetAmount`, `BudgetFrom`, `BudgetTo`); poraba po kategorijah se izračuna iz potrjenih stroškov. |
 | F12 – cilji | Informativni cilj in prispevki članov; brez povezave na spremembo bančnega stanja. |
 | F13 – obvestila | Potrjeni `due_date` na različici, izpeljan rok obveznosti, trajna obvestila z enoličnim ključem dogodka in časom branja. |
 | F14 – zaključevanje | Status skupine, `closed_at`, stanje članstva `LEFT`, `left_at` ter sled prenosa organizacije. |

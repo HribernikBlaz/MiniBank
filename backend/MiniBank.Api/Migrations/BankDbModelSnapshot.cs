@@ -99,6 +99,16 @@ namespace MiniBank.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("BudgetAmount")
+                        .HasPrecision(15, 2)
+                        .HasColumnType("numeric(15,2)");
+
+                    b.Property<DateOnly?>("BudgetFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("BudgetTo")
+                        .HasColumnType("date");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");

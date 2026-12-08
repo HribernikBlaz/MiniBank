@@ -55,13 +55,13 @@ Ker ima skupina največ en proračun brez zgodovine, ločena tabela ni potrebna.
 - Nova komponenta `Budget.tsx` (`BudgetPanel` z `groupId`, `organizer`, `revision`).
 - Zastarel odgovor se zavrže; neuspela osvežitev ohrani prikazane podatke, uspešna počisti napako.
 - Obrazec vidi samo organizator, šele ko so podatki naloženi.
-- Imena kategorij: obstoječi `categories` iz `Community.tsx` (izvozim ga, ne podvajam).
+- Imena kategorij: obstoječi `categories` iz `Community.tsx` kot lastnost komponente (brez krožnega uvoza).
 - `Community.tsx`: `BudgetPanel` pod obveznostmi izbrane skupine.
 - `api.ts` ostane nespremenjen.
 
 ## Testi
 
-Nova datoteka `BudgetTests.cs`. Pomožne metode iz `ExportTests` postanejo `internal`; `CreateExpense` dobi neobvezno kategorijo.
+Nova datoteka `BudgetTests.cs`. Pomožne metode iz `ExportTests` postanejo `internal`; kategorijo test nastavi neposredno v bazi, ker se `CreateExpense` konča s `params`.
 
 | Test | Kriteriji |
 | --- | --- |

@@ -7,6 +7,11 @@ public class BankGroup
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Name { get; set; } = "";
     public Guid OrganizerId { get; set; }
+
+    // Vsi trije so prazni ali vsi izpolnjeni (Budgets.Set).
+    public decimal? BudgetAmount { get; set; }
+    public DateOnly? BudgetFrom { get; set; }
+    public DateOnly? BudgetTo { get; set; }
 }
 
 public class GroupMembership
@@ -57,6 +62,7 @@ internal static class GroupModel
     public static void Configure(ModelBuilder b)
     {
         b.Entity<BankGroup>().HasOne<AppUser>().WithMany().HasForeignKey(x => x.OrganizerId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<BankGroup>().Property(x => x.BudgetAmount).HasPrecision(15, 2);
         b.Entity<GroupMembership>().HasKey(x => new { x.GroupId, x.UserId });
         b.Entity<GroupMembership>().HasOne<BankGroup>().WithMany().HasForeignKey(x => x.GroupId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<GroupMembership>().HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);

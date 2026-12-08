@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { api } from './api';
 import { message, money } from './Banking';
+import { BudgetPanel } from './Budget';
 import { ExportPanel } from './Export';
 
 export type AccountChoice = { id: string; number: string; label: string };
@@ -167,6 +168,7 @@ function GroupWorkspace({ id, userId, accounts, obligations }: {
       </>}
     </section>
     {detail && obligations(id, revision)}
+    {detail && <BudgetPanel groupId={id} organizer={detail.organizer} revision={revision} categories={categories}/>}
     {detail && <ExportPanel groupId={id}/>}
   </>;
 }

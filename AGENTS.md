@@ -29,9 +29,9 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 
 ## Struktura
 
-- `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Export.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
+- `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Export.cs`, `Budgets.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
 - `backend/MiniBank.Tests/`: integracijski testi API prek `BankFactory` (v `AcceptanceTests.cs`).
-- `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Export.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
+- `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Export.tsx`, `Budget.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
 - `.github/workflows/ci-cd.yml`: lint, build, test, deploy na Azure.
 
 ## Dokumentacija in kdaj jo prebrati

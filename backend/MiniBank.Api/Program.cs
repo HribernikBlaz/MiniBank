@@ -99,6 +99,7 @@ app.MapGroups();
 app.MapExpenses();
 app.MapObligations();
 app.MapExport();
+app.MapBudgets();
 app.MapAdministration();
 // Vse poti zunaj /api vrnejo index.html (React usmerjanje); neznana pot /api ostane 404.
 app.MapFallbackToFile("{*path:regex(^(?!api(/|$)).*)}", "index.html");
