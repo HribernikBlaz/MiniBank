@@ -88,6 +88,28 @@ Velja za novo in spremenjeno kodo. Obstoječe kode zaradi sloga ne preoblikuj.
 
 Hook po urejanju (`.claude/hooks/format.mjs`) popravi samo urejeno datoteko in ne nadomesti teh korakov.
 
+## Preverjanje na PostgreSQL in v brskalniku (brez skrivnosti)
+
+Ne uporabljaj uporabnikovega `.env` in user-secrets. Zaženi začasno bazo (Docker Desktop zažene uporabnik):
+
+```sh
+docker run -d --name minibank-verify -p 127.0.0.1:55432:5432 -e POSTGRES_USER=minibank -e POSTGRES_PASSWORD=verify-local-only -e POSTGRES_DB=minibank postgres:17.6
+until docker exec minibank-verify pg_isready -h 127.0.0.1 -U minibank; do sleep 1; done
+export MINIBANK_TEST_POSTGRES="Host=127.0.0.1;Port=55432;Database=minibank;Username=minibank;Password=verify-local-only"
+dotnet test
+```
+
+Za app v isti lupini nastavi spremenljivke, ki preglasijo user-secrets, nato jo zaženi v ozadju skupaj z `npm run dev`:
+
+```sh
+export ConnectionStrings__MiniBank="$MINIBANK_TEST_POSTGRES" Seed__Enabled=true Seed__Password="verify-geslo-12345"
+dotnet run --project backend/MiniBank.Api --launch-profile Development
+```
+
+- Prazna baza dobi migracije in uporabnike `ana@`, `bor@`, `cene@minibank.test` z zgornjim geslom.
+- Tudi `dotnet ef migrations add` zaženi z začasnim `ConnectionStrings__MiniBank`.
+- Na koncu ustavi oba strežnika in `docker rm -f minibank-verify`. Preveri, da port 5173 ni ostal zaseden (proces Vite lahko preživi ustavitev naloge).
+
 ## Brez izrecne potrditve uporabnika ne spreminjaj
 
 - `backend/MiniBank.Api/Migrations/` (obstoječih migracij nikoli ne urejaj; novo ustvari samo po potrditvi)
