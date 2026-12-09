@@ -3,6 +3,15 @@
     "playwright": {
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.86", "--isolated", "--browser", "${PLAYWRIGHT_BROWSER:-msedge}"]
+    },
+    "minibank": {
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"],
+      "env": {
+        "MINIBANK_URL": "${MINIBANK_URL:-http://localhost:8080}",
+        "MINIBANK_AGENT_EMAIL": "${MINIBANK_AGENT_EMAIL:-}",
+        "MINIBANK_AGENT_PASSWORD": "${MINIBANK_AGENT_PASSWORD:-}"
+      }
     }
   }
 }
