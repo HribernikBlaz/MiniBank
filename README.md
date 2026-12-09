@@ -8,7 +8,7 @@ Učna simulacija skupnostnega bančništva z izmišljenimi podatki in EUR.
 
 MVP pokriva US-01-US-07 in US-16-US-18. Komitent lahko pregleda račune, odda nakazilo, sodeluje v skupini, razdeli strošek in poravna obveznost. Uslužbenec obravnava nakazila nad 500 EUR, administrator pa uporabniške dostope.
 
-Po MVP je dodan izvoz obračuna skupine v CSV (US-15): [specifikacija](docs/specs/001-izvoz-obracuna/spec.md).
+Po MVP je dodan izvoz obračuna skupine v CSV (US-15): [specifikacija](docs/specs/001-izvoz-obracuna/spec.md). Dodan je tudi skupinski proračun (US-11): organizator določi znesek in obdobje, člani vidijo porabo po kategorijah: [specifikacija](docs/specs/002-skupinski-proracun/spec.md).
 
 [MVP Board](https://github.com/users/JakaM1/projects/3) · [Načrt in preverjanje](docs/08-implementacija-mvp.md) · [Uporabniške zgodbe](docs/05-uporabniske-zgodbe.md) · [Arhitektura](docs/04-arhitektura-in-tehnoloski-sklad.md) · [ADR](docs/adr/README.md)
 
@@ -18,7 +18,7 @@ Cevovod je v `.github/workflows/ci-cd.yml` (GitHub Actions). Zažene se ob PR v 
 
 1. **lint** - preveri slog kode: `dotnet format --verify-no-changes` (backend) in ESLint (frontend).
 2. **build** - sestavi aplikacijo: `dotnet publish` in `vite build`. Rezultat shrani kot artefakta `backend` in `frontend`. NuGet in npm sta v cache-u.
-3. **test** - 31 backend testov (SQLite in PostgreSQL) in 7 frontend testov, skupaj 38. Preveri tudi migracije in naloži poročilo o pokritosti (`coverage-report`).
+3. **test** - 36 backend testov (SQLite in PostgreSQL) in 7 frontend testov, skupaj 43. Preveri tudi migracije in naloži poročilo o pokritosti (`coverage-report`).
 4. **deploy** - teče samo ob pushu v `main`, ko uspejo vsi trije prejšnji jobi. Vzame artefakta iz `build` in ju objavi na Azure App Service (podatki v Neon PostgreSQL). Skrivnosti so v GitHub environmentu `production`.
 
 ## Lokalni zagon

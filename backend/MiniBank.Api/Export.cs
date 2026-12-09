@@ -59,7 +59,7 @@ internal static class Export
         return Results.File(content, "text/csv; charset=utf-8", $"obracun-{Day(first)}-{Day(last)}.csv");
     }
 
-    private static bool Date(string? input, out DateOnly value) =>
+    internal static bool Date(string? input, out DateOnly value) =>
         DateOnly.TryParseExact(input, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
 
     private static bool Instant(string input, out DateTime value) =>

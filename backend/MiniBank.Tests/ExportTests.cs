@@ -175,7 +175,7 @@ public class ExportTests
         Assert.Contains("\"'-5;x\";2026-01-03;ana;ana;5,00;0,00;0,00", lines);
     }
 
-    private static Task AddClient(BankFactory app, string name) => Edit(app, db =>
+    internal static Task AddClient(BankFactory app, string name) => Edit(app, db =>
     {
         var user = new AppUser { Name = name, Email = $"{name}@minibank.test" };
         user.PasswordHash = new PasswordHasher<AppUser>().HashPassword(user, "Local-Test-Password");
@@ -183,17 +183,17 @@ public class ExportTests
         return Task.CompletedTask;
     });
 
-    private static async Task<Guid> CreateGroup(HttpClient organizer) =>
+    internal static async Task<Guid> CreateGroup(HttpClient organizer) =>
         await CreatedId(await organizer.PostAsJsonAsync("/api/groups", new { name = "Izlet" }));
 
-    private static async Task Join(HttpClient organizer, HttpClient member, Guid group, string name)
+    internal static async Task Join(HttpClient organizer, HttpClient member, Guid group, string name)
     {
         (await organizer.PostAsJsonAsync($"/api/groups/{group}/invite", new { email = $"{name}@minibank.test" })).EnsureSuccessStatusCode();
         (await member.PostAsJsonAsync($"/api/groups/{group}/invitation", new { accept = true })).EnsureSuccessStatusCode();
     }
 
     // Brez zneskov pri deležih se strošek razdeli enakomerno.
-    private static async Task<Guid> CreateExpense(HttpClient payer, Guid group, BankFactory app, string title, string date,
+    internal static async Task<Guid> CreateExpense(HttpClient payer, Guid group, BankFactory app, string title, string date,
         string total, params (Guid User, string? Amount)[] shares) =>
         await CreatedId(await payer.PostAsJsonAsync($"/api/groups/{group}/expenses", new
         {
@@ -201,7 +201,7 @@ public class ExportTests
             shares = shares.Select(s => new { userId = s.User, amount = s.Amount })
         }));
 
-    private static async Task Confirm(HttpClient payer, Guid group, Guid expense, params HttpClient[] participants)
+    internal static async Task Confirm(HttpClient payer, Guid group, Guid expense, params HttpClient[] participants)
     {
         var path = $"/api/groups/{group}/expenses/{expense}";
         (await payer.PostAsJsonAsync(path + "/submit", new { })).EnsureSuccessStatusCode();
@@ -209,7 +209,7 @@ public class ExportTests
             (await participant.PostAsJsonAsync(path + "/decision", new { accept = true })).EnsureSuccessStatusCode();
     }
 
-    private static async Task<Guid> Pay(BankFactory app, HttpClient debtor, Guid group, string amount)
+    internal static async Task<Guid> Pay(BankFactory app, HttpClient debtor, Guid group, string amount)
     {
         var path = $"/api/groups/{group}/obligations";
         var ledger = await debtor.GetFromJsonAsync<System.Text.Json.JsonElement>(path);

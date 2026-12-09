@@ -29,9 +29,9 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 
 ## Struktura
 
-- `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Export.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
+- `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Export.cs`, `Budgets.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
 - `backend/MiniBank.Tests/`: integracijski testi API prek `BankFactory` (v `AcceptanceTests.cs`).
-- `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Export.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
+- `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Export.tsx`, `Budget.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
 - `.github/workflows/ci-cd.yml`: lint, build, test, deploy na Azure.
 
 ## Dokumentacija in kdaj jo prebrati
@@ -87,6 +87,28 @@ Velja za novo in spremenjeno kodo. Obstoječe kode zaradi sloga ne preoblikuj.
 3. Poročaj dejanske rezultate. Če česa nisi mogel pognati, to napiši.
 
 Hook po urejanju (`.claude/hooks/format.mjs`) popravi samo urejeno datoteko in ne nadomesti teh korakov.
+
+## Preverjanje na PostgreSQL in v brskalniku (brez skrivnosti)
+
+Ne uporabljaj uporabnikovega `.env` in user-secrets. Zaženi začasno bazo (Docker Desktop zažene uporabnik):
+
+```sh
+docker run -d --name minibank-verify -p 127.0.0.1:55432:5432 -e POSTGRES_USER=minibank -e POSTGRES_PASSWORD=verify-local-only -e POSTGRES_DB=minibank postgres:17.6
+until docker exec minibank-verify pg_isready -h 127.0.0.1 -U minibank; do sleep 1; done
+export MINIBANK_TEST_POSTGRES="Host=127.0.0.1;Port=55432;Database=minibank;Username=minibank;Password=verify-local-only"
+dotnet test
+```
+
+Za app v isti lupini nastavi spremenljivke, ki preglasijo user-secrets, nato jo zaženi v ozadju skupaj z `npm run dev`:
+
+```sh
+export ConnectionStrings__MiniBank="$MINIBANK_TEST_POSTGRES" Seed__Enabled=true Seed__Password="verify-geslo-12345"
+dotnet run --project backend/MiniBank.Api --launch-profile Development
+```
+
+- Prazna baza dobi migracije in uporabnike `ana@`, `bor@`, `cene@minibank.test` z zgornjim geslom.
+- Tudi `dotnet ef migrations add` zaženi z začasnim `ConnectionStrings__MiniBank`.
+- Na koncu ustavi oba strežnika in `docker rm -f minibank-verify`. Preveri, da port 5173 ni ostal zaseden (proces Vite lahko preživi ustavitev naloge).
 
 ## Brez izrecne potrditve uporabnika ne spreminjaj
 
