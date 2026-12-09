@@ -62,7 +62,7 @@ cd MiniBank
 claude
 ```
 
-Ob prvem zagonu potrdite zaupanje mapi in MCP strežnik `playwright`. S `/mcp` preverite povezavo, s `/hooks` hook, s `/permissions` omejitve. MCP uporablja Microsoft Edge; drug brskalnik nastavite z `PLAYWRIGHT_BROWSER` (npr. `chrome`).
+Ob prvem zagonu potrdite zaupanje mapi in MCP strežnik `playwright`. S `/mcp` preverite povezavo, s `/hooks` hook, s `/permissions` omejitve. MCP uporablja Microsoft Edge; drug brskalnik nastavite z `PLAYWRIGHT_BROWSER` (npr. `chrome`). Za MCP strežnik `minibank` sledite [`mcp-server/README.md`](mcp-server/README.md) (gradnja, račun agenta, okoljske spremenljivke).
 
 | Datoteka | Namen |
 | --- | --- |
@@ -72,7 +72,8 @@ Ob prvem zagonu potrdite zaupanje mapi in MCP strežnik `playwright`. S `/mcp` p
 | `.claude/skills/write-adr/` | postopek za nov ADR |
 | `.claude/hooks/format.mjs` | po urejanju zažene `dotnet format` oziroma ESLint za spremenjeno datoteko |
 | `.claude/settings.json` | prepovedi in potrditve ter registracija hooka |
-| `.mcp.json` | MCP strežnik Playwright (brez tokenov) |
+| `.mcp.json` | MCP strežnika Playwright in `minibank` (brez tokenov, poverilnice iz okoljskih spremenljivk) |
+| `mcp-server/` | lasten MCP strežnik: orodja za skupine in proračun, vir z modelom; zagon in primer v [`mcp-server/README.md`](mcp-server/README.md) |
 | `docs/specs/` | specifikacija, načrt in naloge za posamezno funkcionalnost |
 
 ## Preverjanje in razvoj

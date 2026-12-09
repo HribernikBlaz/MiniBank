@@ -32,6 +32,7 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 - `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Export.cs`, `Budgets.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
 - `backend/MiniBank.Tests/`: integracijski testi API prek `BankFactory` (v `AcceptanceTests.cs`).
 - `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Export.tsx`, `Budget.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
+- `mcp-server/`: MCP strežnik (TypeScript), ki prek API-ja daje agentu orodja in vir. Gradnja in testi: `npm ci`, `npm test` v `mcp-server/` (lint ni nastavljen, tipe preveri `tsc`). Geslo računa agenta je samo v okoljskih spremenljivkah (`mcp-server/README.md`).
 - `.github/workflows/ci-cd.yml`: lint, build, test, deploy na Azure.
 
 ## Dokumentacija in kdaj jo prebrati
@@ -142,3 +143,4 @@ Repozitorij je fork. Push in PR gresta samo v `HribernikBlaz/MiniBank` (`gh pr c
 - Skilli v `.claude/skills/`: `add-api-endpoint` (nova ali spremenjena končna točka) in `write-adr` (arhitekturna odločitev).
 - GitHub CLI, če obstaja prenosna različica: `.tools/gh/bin/gh` z `GH_CONFIG_DIR=<koren>/.tools/gh-config`.
 - MCP `playwright` (`.mcp.json`): preverjanje vmesnika v brskalniku, ko app teče. Uporabljaj samo na `localhost`.
+- MCP `minibank` (`.mcp.json`, `mcp-server/`): `list_groups`, `get_group_budget`, `set_group_budget` in vir `minibank://model`. Pred prvo rabo je treba zgraditi strežnik (`npm run build`). Ne zahtevaj ali beri `MINIBANK_AGENT_PASSWORD`; če orodja ne delujejo, to sporoči. Orodje za pisanje uporabi samo, ko uporabnik to zahteva.
