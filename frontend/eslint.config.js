@@ -12,6 +12,9 @@ export default tseslint.config(
     rules: {
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
+      "no-unreachable": "error",
+      // Meja je trenutni maksimum; nova koda naj je ne preseže.
+      complexity: ["error", 16],
     },
     languageOptions: { globals: globals.browser },
   },

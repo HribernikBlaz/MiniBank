@@ -20,7 +20,12 @@ Cevovod je v `.github/workflows/ci-cd.yml` (GitHub Actions). Zažene se ob PR v 
 2. **build** - sestavi aplikacijo: `dotnet publish` in `vite build`. Rezultat shrani kot artefakta `backend` in `frontend`. NuGet in npm sta v cache-u.
 3. **test** - 36 backend testov (SQLite in PostgreSQL) in 7 frontend testov, skupaj 43. Preveri tudi migracije in naloži poročilo o pokritosti (`coverage-report`).
 4. **e2e** - samo ob PR: artefakta iz `build` zažene s PostgreSQL in v brskalniku izvede 5 Playwright testov glavnih tokov. Izid doda kot komentar k PR; če test pade, naloži videoposnetek (`e2e-videos`) in v komentar doda povezavo.
-5. **deploy** - teče samo ob pushu v `main`, ko uspejo `lint`, `build` in `test`. Vzame artefakta iz `build` in ju objavi na Azure App Service (podatki v Neon PostgreSQL). Skrivnosti so v GitHub environmentu `production`.
+5. **megalinter** - samo ob PR, nastavitve so v `.mega-linter.yml`. Rezultat doda kot komentar k PR, poročila naloži kot `megalinter-reports`.
+   - kakovost spremenjenih datotek: `dotnet format` z analizatorji (`.editorconfig`, `backend/CodeMetricsConfig.txt`) in ESLint
+   - bližnjice agentov: `.semgrep/agent-shortcuts.yml` (prazen `catch`, nedokončana implementacija, preskočeni ali izločeni testi)
+   - podvojena koda: JSCPD na celem repozitoriju, pade nad 3 % (`.jscpd.json`)
+   - varnost: Semgrep za C#, TypeScript in React ter Trivy za odvisnosti (pade pri ranljivosti stopnje MEDIUM ali več)
+6. **deploy** - teče samo ob pushu v `main`, ko uspejo `lint`, `build` in `test`. Vzame artefakta iz `build` in ju objavi na Azure App Service (podatki v Neon PostgreSQL). Skrivnosti so v GitHub environmentu `production`.
 
 ## Lokalni zagon
 

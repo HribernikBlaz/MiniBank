@@ -1,0 +1,2 @@
+# Najvišja ciklomatična kompleksnost metode; meja je trenutni maksimum (Expenses.Apply).
+CA1502: 29

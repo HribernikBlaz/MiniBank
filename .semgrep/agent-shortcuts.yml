@@ -1,0 +1,53 @@
+# Pogoste bližnjice pri razvoju z agenti. Prazen catch v TypeScriptu ujame ESLint (no-empty).
+rules:
+  - id: csharp-empty-catch
+    languages: [csharp]
+    severity: ERROR
+    message: Prazen catch skrije napako. Obravnavaj jo ali jo vrzi naprej.
+    pattern-either:
+      - pattern: try { ... } catch { }
+      - pattern: try { ... } catch ($TYPE) { }
+      - pattern: try { ... } catch ($TYPE $E) { }
+
+  - id: csharp-not-implemented
+    languages: [csharp]
+    severity: ERROR
+    message: Nedokončana implementacija (NotImplementedException).
+    pattern: new NotImplementedException(...)
+
+  - id: csharp-skipped-test
+    languages: [csharp]
+    severity: ERROR
+    message: Test je preskočen. Popravi ga ali odstrani.
+    pattern-regex: '\[(Fact|Theory)\([^\]]*\bSkip\s*='
+
+  - id: ts-swallowed-rejection
+    languages: [typescript]
+    severity: ERROR
+    message: Prazen .catch skrije napako. Obravnavaj jo ali jo vrzi naprej.
+    pattern-either:
+      - pattern: $PROMISE.catch(() => {})
+      - pattern: $PROMISE.catch(($E) => {})
+
+  - id: ts-not-implemented
+    languages: [typescript]
+    severity: ERROR
+    message: Nedokončana implementacija.
+    patterns:
+      - pattern: throw new Error("$MESSAGE")
+      - metavariable-regex:
+          metavariable: $MESSAGE
+          regex: (?i).*(not implemented|ni implementirano|todo)
+
+  - id: ts-skipped-or-focused-test
+    languages: [typescript]
+    severity: ERROR
+    message: Preskočen (skip, fixme) ali izločen (only) test. Pred združitvijo morajo teči vsi testi.
+    patterns:
+      - pattern: $TEST.$MODIFIER(...)
+      - metavariable-regex:
+          metavariable: $TEST
+          regex: ^(test|it|describe|test\.describe)$
+      - metavariable-regex:
+          metavariable: $MODIFIER
+          regex: ^(skip|only|fixme)$
