@@ -207,6 +207,42 @@ jobs:
           } > comment.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md
 
+  megalinter:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Cela zgodovina za primerjavo z main.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: ESLint projekta
+        working-directory: frontend
+        run: npm ci
+      - name: Spremenjene datoteke C#
+        # Imena gredo v ukazno vrstico, zato samo varni znaki.
+        run: |
+          files=$(git diff --name-only --diff-filter=ACMR "origin/main...HEAD" -- '*.cs' ':!backend/MiniBank.Api/Migrations' | grep -E '^[A-Za-z0-9_./-]+$' | tr '\n' ' ' || true)
+          if [ -n "$files" ]; then echo "CSHARP_DOTNET_FORMAT_ARGUMENTS=--include $files" >> "$GITHUB_ENV"; fi
+      - name: MegaLinter
+        uses: oxsecurity/megalinter@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10.2.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: megalinter-reports
+          path: megalinter-reports
+          if-no-files-found: ignore
+
   deploy:
     needs: [lint, build, test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
