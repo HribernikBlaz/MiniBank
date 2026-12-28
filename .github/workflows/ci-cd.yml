@@ -232,6 +232,8 @@ jobs:
         run: |
           files=$(git diff --name-only --diff-filter=ACMR "origin/main...HEAD" -- '*.cs' ':!backend/MiniBank.Api/Migrations' | grep -E '^[A-Za-z0-9_./-]+$' | tr '\n' ' ' || true)
           if [ -n "$files" ]; then echo "CSHARP_DOTNET_FORMAT_ARGUMENTS=--include $files" >> "$GITHUB_ENV"; fi
+      # Slika MegaLinterja ima novejši SDK 10, kot ga dovoli global.json; velja samo za ta job.
+      - run: rm global.json
       - name: MegaLinter
         uses: oxsecurity/megalinter@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10.2.0
         env:

@@ -14,6 +14,8 @@ ADDITIONAL_EXCLUDED_DIRECTORIES: [bin, obj, dist, coverage, Migrations, test-res
 
 # Pravila so v .editorconfig. Seznam spremenjenih datotek (--include) doda job.
 CSHARP_DOTNET_FORMAT_COMMAND_REMOVE_ARGUMENTS: ["--include **/*.cs"]
+# Formatterji so privzeto samo opozorilo; tu preverjajo tudi kakovost, zato morajo ustaviti PR.
+CSHARP_DOTNET_FORMAT_DISABLE_ERRORS: false
 
 # ESLint iz projekta z njegovo konfiguracijo (frontend/eslint.config.js).
 TYPESCRIPT_ES_CLI_EXECUTABLE: [frontend/node_modules/.bin/eslint]
