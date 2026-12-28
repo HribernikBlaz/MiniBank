@@ -35,7 +35,8 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 - `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Export.tsx`, `Budget.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
 - `frontend/e2e/`: Playwright testi glavnih tokov (`*.e2e.ts`) in skupni koraki (`helpers.ts`).
 - `mcp-server/`: MCP strežnik (TypeScript), ki prek API-ja daje agentu orodja in vir. Gradnja in testi: `npm ci`, `npm test` v `mcp-server/` (lint ni nastavljen, tipe preveri `tsc`). Geslo računa agenta je samo v okoljskih spremenljivkah (`mcp-server/README.md`).
-- `.github/workflows/ci-cd.yml`: lint, build, test, deploy na Azure.
+- `.github/workflows/ci-cd.yml`: lint, build, test, e2e in megalinter (ob PR), deploy na Azure.
+- `.mega-linter.yml`, `.jscpd.json`, `.semgrep/`, `backend/CodeMetricsConfig.txt`: analiza kode ob PR. Najdeno napako popravi v kodi; pravila ali praga ne omili brez potrditve uporabnika.
 
 ## Dokumentacija in kdaj jo prebrati
 
