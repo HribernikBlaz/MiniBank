@@ -66,6 +66,7 @@ jobs:
             echo "Pregledano: \`.mcp.json\`, \`.claude/skills\`. Strežniki MCP niso bili zagnani."
             echo
             if [ -s rows.md ]; then echo "| Komponenta | Tveganje | Stopnja | Opis |"; echo "| --- | --- | --- | --- |"; cat rows.md; echo; fi
+            if grep -q '^Scan failed' scan.err; then echo '```'; sed -n '/^Scan failed/,$p' scan.err; echo '```'; fi
             echo "[Dnevnik zagona]($RUN_URL)"
           } > comment.md
           gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md
