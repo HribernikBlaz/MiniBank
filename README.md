@@ -19,7 +19,8 @@ Cevovod je v `.github/workflows/ci-cd.yml` (GitHub Actions). Zažene se ob PR v 
 1. **lint** - preveri slog kode: `dotnet format --verify-no-changes` (backend) in ESLint (frontend).
 2. **build** - sestavi aplikacijo: `dotnet publish` in `vite build`. Rezultat shrani kot artefakta `backend` in `frontend`. NuGet in npm sta v cache-u.
 3. **test** - 36 backend testov (SQLite in PostgreSQL) in 7 frontend testov, skupaj 43. Preveri tudi migracije in naloži poročilo o pokritosti (`coverage-report`).
-4. **deploy** - teče samo ob pushu v `main`, ko uspejo vsi trije prejšnji jobi. Vzame artefakta iz `build` in ju objavi na Azure App Service (podatki v Neon PostgreSQL). Skrivnosti so v GitHub environmentu `production`.
+4. **e2e** - samo ob PR: artefakta iz `build` zažene s PostgreSQL in v brskalniku izvede 5 Playwright testov glavnih tokov. Izid doda kot komentar k PR; če test pade, naloži videoposnetek (`e2e-videos`) in v komentar doda povezavo.
+5. **deploy** - teče samo ob pushu v `main`, ko uspejo `lint`, `build` in `test`. Vzame artefakta iz `build` in ju objavi na Azure App Service (podatki v Neon PostgreSQL). Skrivnosti so v GitHub environmentu `production`.
 
 ## Lokalni zagon
 

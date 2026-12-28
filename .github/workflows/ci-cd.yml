@@ -122,6 +122,91 @@ jobs:
             frontend/coverage
           if-no-files-found: error
 
+  e2e:
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: minibank
+          POSTGRES_PASSWORD: ci-local-password
+          POSTGRES_DB: minibank
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U minibank" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # Testiramo ista artefakta, kot ju namesti deploy.
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend
+          path: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend
+          path: site/wwwroot
+      - name: Zagon aplikacije
+        working-directory: site
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__MiniBank: Host=localhost;Database=minibank;Username=minibank;Password=ci-local-password
+          Seed__Enabled: true
+          Seed__Password: verify-geslo-12345
+        run: |
+          dotnet MiniBank.Api.dll --urls http://localhost:5173 > ../api.log 2>&1 &
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:5173/api/auth/csrf || { cat ../api.log; exit 1; }
+      - name: Testna stanja (za nakazilo nad 500 EUR)
+        env:
+          PGPASSWORD: ci-local-password
+        run: psql -h localhost -U minibank -v ON_ERROR_STOP=1 -c 'UPDATE "Accounts" SET "Balance" = 10000'
+      - name: Playwright
+        working-directory: frontend
+        shell: bash
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:e2e -- --forbid-only 2>&1 | tee ../e2e.log
+      - name: Videoposnetki neuspelih testov
+        id: videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-videos
+          path: frontend/test-results/**/*.webm
+          if-no-files-found: ignore
+      - name: Komentar k PR
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ job.status }}
+          VIDEO_URL: ${{ steps.videos.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            if [ "$STATUS" = success ]; then echo "## ✅ E2E-testi so uspeli"; else echo "## ❌ E2E-testi niso uspeli"; fi
+            echo
+            if [ -n "$VIDEO_URL" ]; then echo "🎥 [Prenesi videoposnetke neuspelih testov]($VIDEO_URL)"; echo; fi
+            echo '```'
+            if [ -f e2e.log ]; then tail -c 50000 e2e.log; else echo "Testi se niso zagnali, glej dnevnik zagona."; fi
+            echo '```'
+            echo "[Dnevnik zagona]($RUN_URL)"
+          } > comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md
+
   deploy:
     needs: [lint, build, test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
