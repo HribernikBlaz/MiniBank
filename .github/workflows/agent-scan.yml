@@ -1,0 +1,71 @@
+name: Varnost konfiguracije agenta
+
+# Ni obvezen check: ob drugih spremembah se ne zažene in bi blokiral združitev.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/SKILL.md'
+      - '.claude/**'
+      - '.mcp.json'
+      - '.github/mcp.json'
+
+permissions:
+  contents: read
+
+jobs:
+  agent-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      # Brez --dangerously-run-mcp-servers in brez vhoda: strežniki MCP se ne zaženejo (zato tudi ne --ci, ki to zahteva).
+      - name: Snyk Agent Scan
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          code=0
+          pipx run --spec snyk-agent-scan==0.7.5 snyk-agent-scan scan --json .mcp.json .claude/skills < /dev/null > scan.json 2> scan.err || code=$?
+          echo "Izhodna koda: $code"
+          cat scan.err
+          jq -e '.scan_path_responses | length > 0' scan.json > /dev/null || { echo "Pregled ni vrnil rezultatov."; exit 1; }
+          exit $code
+      - name: Presoja rezultatov
+        run: |
+          jq -r '
+            def level: if . >= 1000 then "CRITICAL" elif . >= 600 then "HIGH" elif . >= 300 then "MEDIUM" else "LOW" end;
+            def cell: tostring | gsub("[`|\r\n]"; " ") | "`\(.)`";
+            .scan_path_responses[] | .path as $path
+            | (if .error then "| \($path | cell) | – | napaka | \(.error.message | cell) |" else empty end),
+              ((.server_risks[]? | . + {kind: "MCP"}), (.skill_risks[]? | . + {kind: "skill"})
+              | "\(.kind) \(.name)" as $name
+              | (if .error.category == "user_declined" then "| \($name | cell) | – | – | strežnik namenoma ni bil zagnan |"
+                 elif .error then "| \($name | cell) | – | napaka | \(.error.message | cell) |" else empty end),
+                (if (.risk_indexes | length) == 0 and (.error | not) then "| \($name | cell) | – | ✅ | brez tveganj |" else empty end),
+                (.risk_indexes | to_entries[] | "| \($name | cell) | \(.key) | \(.value.score | level) (\(.value.score)) | \(.value.evidence | cell) |"))
+          ' scan.json > rows.md
+          cat rows.md
+          # Pade pri tveganju HIGH ali več in pri napaki pregleda.
+          jq -e '
+            [.scan_path_responses[] | .error, ((.server_risks[]?, .skill_risks[]?) | .error)
+              | select(. != null and .is_failure != false and .category != "user_declined")] == []
+            and ([.scan_path_responses[] | (.server_risks[]?, .skill_risks[]?) | .risk_indexes[]? | select(.score >= 600)] == [])
+          ' scan.json
+      - name: Komentar k PR
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            if [ "$STATUS" = success ]; then echo "## ✅ Snyk Agent Scan: brez visokih tveganj"; else echo "## ❌ Snyk Agent Scan: pregled ni uspel ali je našel visoko tveganje"; fi
+            echo
+            echo "Pregledano: \`.mcp.json\`, \`.claude/skills\`. Strežniki MCP niso bili zagnani."
+            echo
+            if [ -s rows.md ]; then echo "| Komponenta | Tveganje | Stopnja | Opis |"; echo "| --- | --- | --- | --- |"; cat rows.md; echo; fi
+            echo "[Dnevnik zagona]($RUN_URL)"
+          } > comment.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file comment.md
