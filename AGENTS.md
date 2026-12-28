@@ -21,6 +21,7 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 | Lint | `dotnet format MiniBank.slnx --verify-no-changes --no-restore` | `npm run lint` |
 | Popravi slog | `dotnet format MiniBank.slnx --no-restore` | `npx eslint --fix .` |
 | Testi | `dotnet test` | `npm test` |
+| E2E testi | | `npm run test:e2e` (app mora teči, glej spodaj) |
 | Gradnja in tipi | `dotnet build` | `npm run build` |
 
 - API teče na `localhost:8080`, Vite na `localhost:5173` (proxy za `/api`).
@@ -32,6 +33,7 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 - `backend/MiniBank.Api/`: `Program.cs` (nastavitve, prijava, računi), po ena datoteka na področje (`Transfers.cs`, `Groups.cs`, `Expenses.cs`, `Obligations.cs`, `Export.cs`, `Budgets.cs`, `Administration.cs`), skupna logika pisanja v `MvpWrite.cs`, model v `Data.cs` in `GroupModel.cs`, `Migrations/`.
 - `backend/MiniBank.Tests/`: integracijski testi API prek `BankFactory` (v `AcceptanceTests.cs`).
 - `frontend/src/`: `main.tsx` (prijava, pregled), `Banking.tsx`, `Community.tsx`, `Obligations.tsx`, `Export.tsx`, `Budget.tsx`, `Administration.tsx`, `api.ts` (edini dostop do API). Testi so `*.test.ts`.
+- `frontend/e2e/`: Playwright testi glavnih tokov (`*.e2e.ts`) in skupni koraki (`helpers.ts`).
 - `mcp-server/`: MCP strežnik (TypeScript), ki prek API-ja daje agentu orodja in vir. Gradnja in testi: `npm ci`, `npm test` v `mcp-server/` (lint ni nastavljen, tipe preveri `tsc`). Geslo računa agenta je samo v okoljskih spremenljivkah (`mcp-server/README.md`).
 - `.github/workflows/ci-cd.yml`: lint, build, test, deploy na Azure.
 
@@ -108,6 +110,7 @@ dotnet run --project backend/MiniBank.Api --launch-profile Development
 ```
 
 - Prazna baza dobi migracije in uporabnike `ana@`, `bor@`, `cene@minibank.test` z zgornjim geslom.
+- E2E testi pričakujejo zgornje geslo in višja stanja: `docker exec minibank-verify psql -U minibank -c 'UPDATE "Accounts" SET "Balance" = 10000'`, nato v `frontend/` `npx playwright install chromium` in `npm run test:e2e`. Teste poženi samo na začasni bazi.
 - Tudi `dotnet ef migrations add` zaženi z začasnim `ConnectionStrings__MiniBank`.
 - Na koncu ustavi oba strežnika in `docker rm -f minibank-verify`. Preveri, da port 5173 ni ostal zaseden (proces Vite lahko preživi ustavitev naloge).
 
