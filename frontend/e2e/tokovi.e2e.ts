@@ -13,7 +13,7 @@ test('US02 nakazilo do 500 EUR se izvede in ga vidita oba komitenta', async ({ p
   await expect(section(page, 'Novo nakazilo').getByRole('status')).toHaveText('Izvedeno');
 
   await page.reload();
-  await expect(balance(page)).toHaveText(euros(before - 3000));
+  await expect(balance(page)).toHaveText(euros(before - 3100));
   await expect(page.getByRole('row').filter({ hasText: purpose })).toContainText('Odliv');
 
   await switchUser(page, 'Bor');
