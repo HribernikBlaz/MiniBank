@@ -1,0 +1,43 @@
+# Analiza kode ob PR (job megalinter v .github/workflows/ci-cd.yml).
+ENABLE_LINTERS:
+  - CSHARP_DOTNET_FORMAT
+  - TYPESCRIPT_ES
+  - TSX_ESLINT
+  - COPYPASTE_JSCPD
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+# Samo datoteke, spremenjene glede na main. JSCPD in Trivy po naravi primerjata cel repozitorij.
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+ADDITIONAL_EXCLUDED_DIRECTORIES: [bin, obj, dist, coverage, Migrations, test-results]
+
+# Pravila so v .editorconfig. Seznam spremenjenih datotek (--include) doda job.
+CSHARP_DOTNET_FORMAT_COMMAND_REMOVE_ARGUMENTS: ["--include **/*.cs"]
+
+# ESLint iz projekta z njegovo konfiguracijo (frontend/eslint.config.js).
+TYPESCRIPT_ES_CLI_EXECUTABLE: [frontend/node_modules/.bin/eslint]
+TYPESCRIPT_ES_RULES_PATH: frontend
+TYPESCRIPT_ES_CONFIG_FILE: LINTER_DEFAULT
+TYPESCRIPT_ES_ARGUMENTS: [--flag, v10_config_lookup_from_file, --max-warnings, "0"]
+TYPESCRIPT_ES_FILTER_REGEX_INCLUDE: ^(.*/)?frontend/
+TSX_ESLINT_CLI_EXECUTABLE: [frontend/node_modules/.bin/eslint]
+TSX_ESLINT_RULES_PATH: frontend
+TSX_ESLINT_CONFIG_FILE: LINTER_DEFAULT
+TSX_ESLINT_ARGUMENTS: [--flag, v10_config_lookup_from_file, --max-warnings, "0"]
+TSX_ESLINT_FILTER_REGEX_INCLUDE: ^(.*/)?frontend/
+
+REPOSITORY_SEMGREP_CLI_LINT_MODE: list_of_files
+REPOSITORY_SEMGREP_FILE_EXTENSIONS: [.cs, .ts, .tsx, .js, .mjs]
+REPOSITORY_SEMGREP_RULESETS:
+  - .semgrep/agent-shortcuts.yml
+  - p/csharp
+  - p/typescript
+  - p/react
+  - p/owasp-top-ten
+
+REPOSITORY_TRIVY_ARGUMENTS: [--severity, "MEDIUM,HIGH,CRITICAL"]
+
+GITHUB_COMMENT_REPORTER: true
+GITHUB_STATUS_REPORTER: false
+PRINT_ALPACA: false

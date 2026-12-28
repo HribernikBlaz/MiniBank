@@ -67,3 +67,4 @@ __pycache__/
 
 # Playwright E2E
 frontend/test-results/
+megalinter-reports/
