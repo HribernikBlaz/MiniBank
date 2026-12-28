@@ -64,3 +64,6 @@ __pycache__/
 
 # Local agent settings
 .claude/settings.local.json
+
+# Playwright E2E
+frontend/test-results/
