@@ -1,0 +1,37 @@
+name: Pravila združevanja
+
+# Vedno teče koda iz main, nikoli iz PR. Izid je status `merge-policy` na commitu.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted, dismissed]
+  merge_group:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Številka PR
+        required: true
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Presoja PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
+          QUEUE_SHA: ${{ github.event.merge_group.head_sha }}
+        run: node .github/agent-loop/policy.mjs

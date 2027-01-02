@@ -37,6 +37,7 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 - `mcp-server/`: MCP strežnik (TypeScript), ki prek API-ja daje agentu orodja in vir. Gradnja in testi: `npm ci`, `npm test` v `mcp-server/` (lint ni nastavljen, tipe preveri `tsc`). Geslo računa agenta je samo v okoljskih spremenljivkah (`mcp-server/README.md`).
 - `.github/workflows/ci-cd.yml`: lint, build, test, e2e in megalinter (ob PR), deploy na Azure.
 - `.github/workflows/agent-scan.yml`: Snyk Agent Scan ob spremembi skillov, `.claude/` ali konfiguracije MCP.
+- `.github/agent-loop/`, `.github/workflows/agent-loop.yml`, `merge-policy.yml`: pregled, popravki in pravila združevanja za PR agenta. Testi: `node --test .github/agent-loop/*.test.mjs`. Občutljive datoteke našteva `.github/CODEOWNERS`.
 - `.mega-linter.yml`, `.jscpd.json`, `.semgrep/`, `backend/CodeMetricsConfig.txt`: analiza kode ob PR. Najdeno napako popravi v kodi; pravila ali praga ne omili brez potrditve uporabnika.
 
 ## Dokumentacija in kdaj jo prebrati
@@ -126,7 +127,7 @@ dotnet run --project backend/MiniBank.Api --launch-profile Development
 
 Prav tako samo po potrditvi: `git commit`, `git push`, odpiranje ali združevanje PR. Nikoli ne delaj neposredno na `main`.
 
-Repozitorij je fork. Push in PR gresta samo v `HribernikBlaz/MiniBank` (`gh pr create --repo HribernikBlaz/MiniBank --base main`), nikoli v izvorni `JakaM1/MiniBank`.
+Repozitorij je fork. Push in PR gresta samo v `hribernik-rirs/MiniBank` (`gh pr create --repo hribernik-rirs/MiniBank --base main`), nikoli v izvorni `JakaM1/MiniBank`.
 
 ## Git in pull request
 
@@ -136,6 +137,26 @@ Repozitorij je fork. Push in PR gresta samo v `HribernikBlaz/MiniBank` (`gh pr c
 4. `spec.md` in `plan.md` pregleda uporabnik, preden nadaljuješ.
 5. PR sledi `.github/pull_request_template.md`. Pri delu z agentom dodaj: orodje in model, število uporabnikovih popravkov in ročnih posegov, kaj je bilo zaradi njih dodano v `AGENTS.md` ali skille ter kako je bil uporabljen skill.
 6. Cevovod mora biti zelen. PR pregleda in združi uporabnik.
+
+## Samodejna zanka (Pullfrog)
+
+Velja samo, kadar te zažene omemba `@pullfrog` ali workflow `agent-loop.yml`. Omemba na issue šteje kot potrditev za vejo, commite, push in en PR; vmesnih potrditev ne čakaj. Druge omejitve ostanejo v veljavi.
+
+Najprej preberi tip (Issue Type) in oznake issue, nato izberi pristop:
+
+| Issue | Pristop |
+| --- | --- |
+| Bug ali Task, `size:small` | Omejena sprememba brez preurejanja okolice. Pri napaki najprej test, ki jo pokaže. Poženi ustrezne teste in lint. |
+| Bug ali Task, `size:large` | Pred kodo v opis PR zapiši načrt: koraki, prizadete datoteke in kaj je treba po spremembi preveriti. Nato izvedi in vse našteto preveri. |
+| Feature, `size:small` | V `docs/specs/NNN-ime/` kratki `spec.md`, `plan.md` in `tasks.md` (skupaj do ene strani), nato implementacija. |
+| Feature, `size:large` | Polni `spec.md`, `plan.md` in `tasks.md` po zgledu obstoječih specifikacij, nato implementacija. |
+
+- Če tip ali natanko ena oznaka `size:` manjka, kode ne piši. V komentarju povej, kaj manjka, in končaj.
+- Če issue ni dovolj jasen ali nasprotuje dokumentaciji, vprašaj v komentarju in ne ugibaj.
+- En issue je en PR v `main`. Opis PR vsebuje `Closes #številka`, opravljena preverjanja in česa nisi mogel preveriti.
+- Datoteke iz `.github/CODEOWNERS` spremeni samo, če issue to izrecno zahteva. Tak PR vedno potrdi človek.
+- Ob popravku popravi samo navedene težave na isti veji. Zanka dovoli največ 3 popravke, nato doda `needs-human`.
+- PR ne potrjuj, ne združuj in ne spreminjaj oznak ali tipa issue.
 
 ## Varnostne omejitve (`.claude/settings.json`)
 

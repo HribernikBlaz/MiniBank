@@ -1,6 +1,6 @@
 # MiniBank
 
-![CI/CD](https://github.com/HribernikBlaz/MiniBank/actions/workflows/ci-cd.yml/badge.svg)
+![CI/CD](https://github.com/hribernik-rirs/MiniBank/actions/workflows/ci-cd.yml/badge.svg)
 
 **Aplikacija:** https://minibank-hribernik-aba7c9aef5fhfzhm.austriaeast-01.azurewebsites.net/
 
@@ -14,12 +14,12 @@ Po MVP je dodan izvoz obračuna skupine v CSV (US-15): [specifikacija](docs/spec
 
 ## CI/CD cevovod
 
-Cevovod je v `.github/workflows/ci-cd.yml` (GitHub Actions). Zažene se ob PR v `main` in ob pushu v `main`. Veja `main` je zaščitena: merge je mogoč samo prek PR, ko uspejo `lint`, `build` in `test`.
+Cevovod je v `.github/workflows/ci-cd.yml` (GitHub Actions). Zažene se ob PR v `main`, v Merge Queue in ob pushu v `main`. Veja `main` je zaščitena: merge je mogoč samo prek PR, ko uspejo `lint`, `build` in `test`.
 
 1. **lint** - preveri slog kode: `dotnet format --verify-no-changes` (backend) in ESLint (frontend).
 2. **build** - sestavi aplikacijo: `dotnet publish` in `vite build`. Rezultat shrani kot artefakta `backend` in `frontend`. NuGet in npm sta v cache-u.
 3. **test** - 36 backend testov (SQLite in PostgreSQL) in 7 frontend testov, skupaj 43. Preveri tudi migracije in naloži poročilo o pokritosti (`coverage-report`).
-4. **e2e** - samo ob PR: artefakta iz `build` zažene s PostgreSQL in v brskalniku izvede 5 Playwright testov glavnih tokov. Izid doda kot komentar k PR; če test pade, naloži videoposnetek (`e2e-videos`) in v komentar doda povezavo.
+4. **e2e** - ob PR in v Merge Queue: artefakta iz `build` zažene s PostgreSQL in v brskalniku izvede 5 Playwright testov glavnih tokov. Ob PR izid doda kot komentar; če test pade, naloži videoposnetek (`e2e-videos`) in v komentar doda povezavo.
 5. **megalinter** - samo ob PR, nastavitve so v `.mega-linter.yml`. Rezultat doda kot komentar k PR, poročila naloži kot `megalinter-reports`.
    - kakovost spremenjenih datotek: `dotnet format` z analizatorji (`.editorconfig`, `backend/CodeMetricsConfig.txt`) in ESLint
    - bližnjice agentov: `.semgrep/agent-shortcuts.yml` (prazen `catch`, nedokončana implementacija, preskočeni ali izločeni testi)
@@ -28,6 +28,21 @@ Cevovod je v `.github/workflows/ci-cd.yml` (GitHub Actions). Zažene se ob PR v 
 6. **deploy** - teče samo ob pushu v `main`, ko uspejo `lint`, `build` in `test`. Vzame artefakta iz `build` in ju objavi na Azure App Service (podatki v Neon PostgreSQL). Skrivnosti so v GitHub environmentu `production`.
 
 Ločen workflow `.github/workflows/agent-scan.yml` ob PR, ki spremeni skille, `.claude/` ali konfiguracijo MCP, zažene Snyk Agent Scan nad `.mcp.json` in `.claude/skills`. Strežnikov MCP ne zaganja. Rezultat doda kot komentar in pade pri tveganju stopnje HIGH ali več.
+
+## Samodejna zanka: issue → PR → združitev
+
+1. Issue dobi tip (Bug, Feature, Task) in eno oznako `size:small` ali `size:large`.
+2. Komentar z omembo `@pullfrog` na issue zažene agenta [Pullfrog](https://pullfrog.com), ki po pravilih v `AGENTS.md` pripravi rešitev in odpre PR.
+3. Ko CI/CD uspe, `agent-loop.yml` zažene ločenega pregledovalca: drug model, brez pravice pisanja v repozitorij.
+4. Če cevovod pade ali pregled najde težave, agent popravi PR. Največ 3 popravki, nato PR dobi `needs-human` in zanka se ustavi.
+5. `merge-policy.yml` po pravilih v `.github/agent-loop/policy.mjs` določi status `merge-policy`. Ustrezen PR gre v Merge Queue, kjer se preverjanja ponovijo na združeni kodi.
+
+| PR agenta | Združitev |
+| --- | --- |
+| Bug ali Task, `size:small`, pregled brez težav | samodejna |
+| `size:large`, Feature, `needs-human`, občutljive datoteke (`.github/CODEOWNERS`) ali nejasen issue | po človekovi potrditvi zadnjega commita |
+
+Ročni poseg je vedno mogoč: oznaka `needs-human` ali zahtevani popravki v pregledu ustavijo samodejno združitev. PR, ki ga odpre človek, združi človek. Zanko po `needs-human` znova zaženete tako, da oznako odstranite in ponovite CI/CD.
 
 ## Lokalni zagon
 
