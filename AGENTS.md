@@ -36,6 +36,7 @@ $env:DOTNET_ROOT="$PWD\.tools\dotnet"; $env:PATH="$env:DOTNET_ROOT;$env:PATH"  #
 - `frontend/e2e/`: Playwright testi glavnih tokov (`*.e2e.ts`) in skupni koraki (`helpers.ts`).
 - `mcp-server/`: MCP strežnik (TypeScript), ki prek API-ja daje agentu orodja in vir. Gradnja in testi: `npm ci`, `npm test` v `mcp-server/` (lint ni nastavljen, tipe preveri `tsc`). Geslo računa agenta je samo v okoljskih spremenljivkah (`mcp-server/README.md`).
 - `.github/workflows/ci-cd.yml`: lint, build, test, e2e in megalinter (ob PR), deploy na Azure.
+- `.github/workflows/agent-scan.yml`: Snyk Agent Scan ob spremembi skillov, `.claude/` ali konfiguracije MCP.
 - `.mega-linter.yml`, `.jscpd.json`, `.semgrep/`, `backend/CodeMetricsConfig.txt`: analiza kode ob PR. Najdeno napako popravi v kodi; pravila ali praga ne omili brez potrditve uporabnika.
 
 ## Dokumentacija in kdaj jo prebrati
@@ -144,7 +145,7 @@ Repozitorij je fork. Push in PR gresta samo v `HribernikBlaz/MiniBank` (`gh pr c
 
 ## Orodja
 
-- Skilli v `.claude/skills/`: `add-api-endpoint` (nova ali spremenjena končna točka) in `write-adr` (arhitekturna odločitev).
+- Skilli v `.claude/skills/`: `add-api-endpoint` (nova ali spremenjena končna točka), `write-adr` (arhitekturna odločitev) in `check-compliance` (skladnost združenega PR s specifikacijami in ADR).
 - GitHub CLI, če obstaja prenosna različica: `.tools/gh/bin/gh` z `GH_CONFIG_DIR=<koren>/.tools/gh-config`.
 - MCP `playwright` (`.mcp.json`): preverjanje vmesnika v brskalniku, ko app teče. Uporabljaj samo na `localhost`.
 - MCP `minibank` (`.mcp.json`, `mcp-server/`): `list_groups`, `get_group_budget`, `set_group_budget` in vir `minibank://model`. Pred prvo rabo je treba zgraditi strežnik (`npm run build`). Ne zahtevaj ali beri `MINIBANK_AGENT_PASSWORD`; če orodja ne delujejo, to sporoči. Orodje za pisanje uporabi samo, ko uporabnik to zahteva.

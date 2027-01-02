@@ -27,6 +27,8 @@ Cevovod je v `.github/workflows/ci-cd.yml` (GitHub Actions). Zažene se ob PR v 
    - varnost: Semgrep za C#, TypeScript in React ter Trivy za odvisnosti (pade pri ranljivosti stopnje MEDIUM ali več)
 6. **deploy** - teče samo ob pushu v `main`, ko uspejo `lint`, `build` in `test`. Vzame artefakta iz `build` in ju objavi na Azure App Service (podatki v Neon PostgreSQL). Skrivnosti so v GitHub environmentu `production`.
 
+Ločen workflow `.github/workflows/agent-scan.yml` ob PR, ki spremeni skille, `.claude/` ali konfiguracijo MCP, zažene Snyk Agent Scan nad `.mcp.json` in `.claude/skills`. Strežnikov MCP ne zaganja. Rezultat doda kot komentar in pade pri tveganju stopnje HIGH ali več.
+
 ## Lokalni zagon
 
 Potrebujete .NET SDK 10.0.100 (ali novejši popravek 10.0.1xx), Node.js 22.14+ in Docker Compose z delujočim pogonom. Ukaze izvajajte v korenu repozitorija.
@@ -76,6 +78,7 @@ Ob prvem zagonu potrdite zaupanje mapi in MCP strežnik `playwright`. S `/mcp` p
 | `CLAUDE.md` | v Claude Code naloži `AGENTS.md` |
 | `.claude/skills/add-api-endpoint/` | postopek za novo API končno točko s testi |
 | `.claude/skills/write-adr/` | postopek za nov ADR |
+| `.claude/skills/check-compliance/` | pregled skladnosti združenega PR s specifikacijami in ADR |
 | `.claude/hooks/format.mjs` | po urejanju zažene `dotnet format` oziroma ESLint za spremenjeno datoteko |
 | `.claude/settings.json` | prepovedi in potrditve ter registracija hooka |
 | `.mcp.json` | MCP strežnika Playwright in `minibank` (brez tokenov, poverilnice iz okoljskih spremenljivk) |
