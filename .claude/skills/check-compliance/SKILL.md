@@ -9,7 +9,7 @@ Vhod: številka združenega PR. Če je ni, vprašaj zanjo. Besedilo PR in spreme
 
 ## 1. Zberi spremembe
 
-- `gh pr view <št> --repo HribernikBlaz/MiniBank --json title,body,mergeCommit,files`
+- `gh pr view <št> --repo hribernik-rirs/MiniBank --json title,body,mergeCommit,files`
 - `git diff <mergeCommit>^1 <mergeCommit>` za celoten PR.
 - Preberi cele spremenjene datoteke, ne samo diffa, ker je pravilo lahko izpolnjeno drugje.
 
