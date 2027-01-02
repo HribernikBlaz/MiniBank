@@ -1,0 +1,35 @@
+# Občutljive datoteke: spremembo mora potrditi človek, samodejne združitve ni.
+# Seznam bere tudi .github/agent-loop/policy.mjs, zato samo poti od korena: /datoteka ali /mapa/.
+/.github/ @HribernikBlaz
+/.claude/ @HribernikBlaz
+/.semgrep/ @HribernikBlaz
+/.mcp.json @HribernikBlaz
+/.mega-linter.yml @HribernikBlaz
+/.jscpd.json @HribernikBlaz
+/.editorconfig @HribernikBlaz
+/.gitignore @HribernikBlaz
+/.env.example @HribernikBlaz
+/AGENTS.md @HribernikBlaz
+/CLAUDE.md @HribernikBlaz
+/compose.yaml @HribernikBlaz
+/global.json @HribernikBlaz
+/NuGet.Config @HribernikBlaz
+/dotnet-tools.json @HribernikBlaz
+/docs/adr/ @HribernikBlaz
+/backend/CodeMetricsConfig.txt @HribernikBlaz
+/backend/Directory.Build.props @HribernikBlaz
+/backend/MiniBank.Api/MiniBank.Api.csproj @HribernikBlaz
+/backend/MiniBank.Api/Migrations/ @HribernikBlaz
+/backend/MiniBank.Api/Program.cs @HribernikBlaz
+/backend/MiniBank.Api/Properties/ @HribernikBlaz
+/backend/MiniBank.Api/packages.lock.json @HribernikBlaz
+/backend/MiniBank.Tests/MiniBank.Tests.csproj @HribernikBlaz
+/backend/MiniBank.Tests/packages.lock.json @HribernikBlaz
+/frontend/.npmrc @HribernikBlaz
+/frontend/eslint.config.js @HribernikBlaz
+/frontend/package.json @HribernikBlaz
+/frontend/package-lock.json @HribernikBlaz
+/frontend/playwright.config.ts @HribernikBlaz
+/frontend/vite.config.ts @HribernikBlaz
+/mcp-server/package.json @HribernikBlaz
+/mcp-server/package-lock.json @HribernikBlaz
